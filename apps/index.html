@@ -630,6 +630,9 @@ body.iab-detected {
   <div id="iab-warning-title">⚠ ブラウザで開いてください</div>
   <div id="iab-warning-body">LINE・Instagram等のアプリ内ブラウザでは Googleログインが使えません。Safari か Chrome で開いてください。</div>
   <div id="iab-warning-escape">※ メールアドレスでの登録なら、このまま続行できます</div>
+  <div id="iab-warning-instagram" style="display:none; margin-top: 8px; font-weight: 600; color: #92400e;">
+    Instagramの場合: 右上の「…」メニュー →「外部ブラウザで開く」を選んでください。または下の「URLをコピー」ボタンからSafariに貼り付けてください。
+  </div>
   <div class="iab-warning-actions">
     <a class="iab-btn-open" id="iab-btn-open" href="#" target="_blank" rel="noopener noreferrer" role="button">ブラウザで開く</a>
     <button class="iab-btn-copy" type="button" onclick="iabCopyUrl()">URLをコピー</button>
@@ -659,6 +662,12 @@ body.iab-detected {
   var banner = document.getElementById('iab-warning');
   if (banner) banner.style.display = 'block';
   document.body.classList.add('iab-detected');
+
+  // Instagram検出時は手動誘導文言も表示（aタグでもx-safari-https://が効かないため）
+  if (type === 'instagram') {
+    var igHint = document.getElementById('iab-warning-instagram');
+    if (igHint) igHint.style.display = 'block';
+  }
 
   // 外部ブラウザ起動URLを算出
   var currentUrl = window.location.href;
