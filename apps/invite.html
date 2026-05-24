@@ -380,6 +380,7 @@ body {
   flex-wrap: wrap;
 }
 .iab-btn-open {
+  display: inline-block;
   background: #D97706;
   color: #fff;
   border: none;
@@ -389,6 +390,7 @@ body {
   font-weight: 700;
   cursor: pointer;
   font-family: inherit;
+  text-decoration: none;
 }
 .iab-btn-copy {
   background: #FEF9C3;
@@ -426,7 +428,7 @@ body.iab-detected {
   <div id="iab-warning-body">LINE・Instagram等のアプリ内ブラウザでは Googleログインが使えません。Safari か Chrome で開いてください。</div>
   <div id="iab-warning-escape">※ メールアドレスでの登録なら、このまま続行できます</div>
   <div class="iab-warning-actions">
-    <button class="iab-btn-open" id="iab-btn-open" type="button" onclick="iabOpenExternal()">ブラウザで開く</button>
+    <a class="iab-btn-open" id="iab-btn-open" href="#" target="_blank" rel="noopener noreferrer" role="button">ブラウザで開く</a>
     <button class="iab-btn-copy" type="button" onclick="iabCopyUrl()">URLをコピー</button>
   </div>
   <div id="iab-toast"></div>
@@ -487,6 +489,12 @@ body.iab-detected {
     });
   }
 
+  // ブラウザで開くボタンのhrefを動的設定（iOS IG WebViewはJS経由location.assignをブロックするため<a>タグhref方式に変更）
+  var iabBtn = document.getElementById('iab-btn-open');
+  if (iabBtn && externalUrl) {
+    iabBtn.setAttribute('href', externalUrl);
+  }
+
   // GA4 イベント発火
   if (typeof window.gtag === 'function') {
     window.gtag('event', 'in_app_browser_detected', {
@@ -497,11 +505,11 @@ body.iab-detected {
 })();
 
 function iabOpenExternal() {
+  // フォールバック: <a>タグhref遷移が効かない端末向け
   var url = window._iabExternalUrl;
   if (url) {
-    window.location.assign(url);
+    window.location.href = url;
   } else {
-    // フォールバック: URLコピーを案内
     iabCopyUrl();
   }
 }
